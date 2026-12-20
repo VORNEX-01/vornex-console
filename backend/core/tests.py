@@ -114,6 +114,40 @@ class ConsoleApiTests(TestCase):
         self.order.refresh_from_db()
         self.assertEqual(self.order.status, "pending")
 
+    def test_demo_admin_cannot_mutate_users(self):
+        demo_admin = User.objects.create_user(email="demo-admin@test.local", password="StrongPass!2026", name="Demo Admin", role="admin")
+        client = APIClient()
+        client.force_authenticate(demo_admin)
+        response = client.post("/api/users", {"name":"Blocked User","email":"blocked@test.local","role":"member"}, format="json")
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(User.objects.filter(email="blocked@test.local").exists())
+
+    def test_signup_rejects_invalid_email_and_short_password(self):
+        self.client.force_authenticate(user=None)
+        for payload in (
+            {"name":"Visitor","email":"bad-email","password":"ViewerPass!2026"},
+            {"name":"Visitor","email":"valid@test.local","password":"short"},
+        ):
+            response = self.client.post("/api/auth/signup", payload, format="json")
+            self.assertEqual(response.status_code, 400)
+
+    def test_signup_rejects_duplicate_email_case_insensitively(self):
+        self.client.force_authenticate(user=None)
+        response = self.client.post("/api/auth/signup", {
+            "name":"Duplicate", "email":"ADMIN@test.local", "password":"ViewerPass!2026"
+        }, format="json")
+        self.assertEqual(response.status_code, 400)
+
+    def test_demo_user_can_read_but_cannot_patch_profile(self):
+        demo = User.objects.create_user(email="demo-manager@test.local", password="StrongPass!2026", name="Demo Manager", role="manager")
+        client = APIClient()
+        client.force_authenticate(demo)
+        self.assertEqual(client.get("/api/auth/me").status_code, 200)
+        response = client.patch("/api/auth/me", {"name":"Changed"}, format="json")
+        self.assertEqual(response.status_code, 403)
+        demo.refresh_from_db()
+        self.assertEqual(demo.name, "Demo Manager")
+
     def test_dashboard_and_analytics_shapes(self):
         dashboard = self.client.get("/api/dashboard/overview")
         analytics = self.client.get("/api/analytics/overview?range=7d")

@@ -145,7 +145,9 @@ class InvoiceViewSet(BaseConsoleViewSet):
 class UserViewSet(BaseConsoleViewSet):
     queryset = User.objects.all()
     def get_permissions(self):
-        return [IsAdminUser()] if self.action in {"create","update","partial_update","destroy"} else [IsAuthenticated()]
+        if self.action in {"create", "update", "partial_update", "destroy"}:
+            return [IsAuthenticated(), IsAdminUser(), DemoReadOnlyPermission()]
+        return [IsAuthenticated(), DemoReadOnlyPermission()]
     serializer_class = UserSerializer
     search_fields = ["name","email"]
     http_method_names = ["get","post","patch","delete","head","options"]
