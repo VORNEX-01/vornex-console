@@ -81,14 +81,14 @@ class Command(BaseCommand):
             from django.core.management.base import CommandError
             raise CommandError("Set DEMO_ADMIN_PASSWORD before seeding the local administrator.")
         admin, _ = User.objects.get_or_create(email=email,defaults={
-            "name":"Alex Morgan","role":"admin","status":"active","is_staff":True,"is_superuser":True
+            "name":"Alex Morgan","role":"admin","status":"active","is_staff":False,"is_superuser":False
         })
         admin.name = "Alex Morgan"
         admin.role = "admin"
         admin.status = "active"
         admin.is_active = True
-        admin.is_staff = True
-        admin.is_superuser = True
+        admin.is_staff = False
+        admin.is_superuser = False
         admin.set_password(password)
         admin.save()
         manager_email = os.getenv("DEMO_MANAGER_EMAIL", "demo-manager@vornex.dev")
