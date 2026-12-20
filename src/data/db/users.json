@@ -2,14 +2,14 @@
   {
     "id": "usr_0001",
     "name": "Alex Morgan",
-    "email": "admin@vital.dev",
+    "email": "admin@vornex.dev",
     "role": "admin",
     "status": "active"
   },
   {
     "id": "usr_0002",
     "name": "Jordan Lee",
-    "email": "manager@vital.dev",
+    "email": "manager@vornex.dev",
     "role": "manager",
     "status": "active"
   },

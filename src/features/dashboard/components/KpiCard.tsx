@@ -53,11 +53,11 @@ export function KpiCard({ kpi }: { kpi: Kpi }) {
             </span>
           </span>
         </div>
-        <p className="kpi-card__date">Data per 1 June 2026</p>
+        <p className="kpi-card__date">Updated {new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</p>
       </div>
       {kpi.series.length >= 2 && (
         <div className="kpi-card__sparkline" aria-hidden="true">
-          <Sparkline data={kpi.series} colorVar={kpi.id === 'teachers' ? 'var(--chart-2)' : 'var(--chart-1)'} />
+          <Sparkline data={kpi.series} colorVar={kpi.id === 'orders' ? 'var(--chart-2)' : 'var(--chart-1)'} />
         </div>
       )}
     </article>

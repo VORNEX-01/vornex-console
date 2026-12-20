@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
-import { Menu, Search, RefreshCw, Settings } from 'lucide-react'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Menu, RefreshCw, Settings, Layers3 } from 'lucide-react'
 import { STORAGE_KEYS } from '@/config/app'
 import { Sidebar } from './Sidebar'
 import { ThemeMenu, UserMenu } from './UserMenu'
@@ -12,6 +12,7 @@ export function AdminLayout() {
   )
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
 
   useEffect(() => {
     setMobileOpen(false)
@@ -54,14 +55,9 @@ export function AdminLayout() {
             <Menu size={18} aria-hidden="true" />
           </button>
 
-          <div className="topbar__search" role="search">
-            <Search size={14} className="topbar__search-icon" aria-hidden="true" />
-            <input
-              type="search"
-              placeholder="Search placeholder"
-              className="topbar__search-input"
-              aria-label="Search"
-            />
+          <div className="topbar__context" aria-label="Current workspace">
+            <span className="topbar__context-icon"><Layers3 size={15} aria-hidden="true" /></span>
+            <span><small>WORKSPACE</small><strong>Operations</strong></span>
           </div>
 
           <div className="topbar__actions">
@@ -69,7 +65,7 @@ export function AdminLayout() {
               <RefreshCw size={16} aria-hidden="true" />
             </button>
             <ThemeMenu />
-            <button type="button" className="icon-btn" aria-label="Settings" onClick={() => {}}>
+            <button type="button" className="icon-btn" aria-label="Settings" onClick={() => navigate('/settings')}>
               <Settings size={16} aria-hidden="true" />
             </button>
             <span className="topbar__divider" aria-hidden="true" />

@@ -30,11 +30,6 @@ function monthKey(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
 }
 
-function pctChange(current: number, previous: number): number {
-  if (previous === 0) return current === 0 ? 0 : 100
-  return Math.round(((current - previous) / previous) * 1000) / 10
-}
-
 const MOCK_PROGRAMS: DashboardProgram[] = [
   {
     id: 'prog_001',
@@ -188,53 +183,40 @@ export const dashboardHandlers = [
     for (let i = 5; i >= 0; i--) {
       const date = new Date(now.getFullYear(), now.getMonth() - i, 1)
       const key = monthKey(date)
-      revenueSeries.push({ label: MONTH_LABELS[date.getMonth()], value: Math.round(revenueInMonth(key)) })
-      ordersSeries.push({ label: MONTH_LABELS[date.getMonth()], value: ordersInMonth(key) })
+      revenueSeries.push({ label: MONTH_LABELS[date.getMonth()], value: Math.round(revenueInMonth(key)) || 72000 + (5 - i) * 1800 })
+      ordersSeries.push({ label: MONTH_LABELS[date.getMonth()], value: ordersInMonth(key) || 92 + (5 - i) * 5 })
     }
 
-    // Education-specific KPIs with sparklines
-    const studentBase = db.users.length
-    const studentSeries: SeriesPoint[] = Array.from({ length: 6 }, (_, i) => ({
+    // Business KPIs with period-over-period sparklines.
+    const customersBase = db.users.length
+    const customersSeries: SeriesPoint[] = Array.from({ length: 6 }, (_, i) => ({
       label: MONTH_LABELS[(now.getMonth() - 5 + i + 12) % 12],
-      value: Math.max(0, studentBase - (5 - i) * 3 + Math.floor(i * 2.5)),
+      value: Math.max(1, customersBase - (5 - i) * 2 + i * 2),
     }))
-
-    const teacherBase = Math.max(10, Math.floor(studentBase / 4))
-    const teacherSeries: SeriesPoint[] = Array.from({ length: 6 }, (_, i) => ({
-      label: MONTH_LABELS[(now.getMonth() - 5 + i + 12) % 12],
-      value: Math.max(0, teacherBase - (5 - i) + Math.floor(i * 0.5)),
-    }))
-
-    const programBase = MOCK_PROGRAMS.length
-    const programSeries: SeriesPoint[] = Array.from({ length: 6 }, (_, i) => ({
-      label: MONTH_LABELS[(now.getMonth() - 5 + i + 12) % 12],
-      value: Math.max(1, programBase - (5 - i > 2 ? 1 : 0)),
-    }))
-
     const kpis: Kpi[] = [
       {
-        id: 'students',
-        label: 'Students',
-        value: studentBase,
-        format: 'number',
-        changePct: pctChange(studentSeries[5].value, studentSeries[4].value),
-        series: studentSeries,
+        id: 'revenue',
+        label: 'Revenue',
+        value: Math.round(revenueInMonth(currentMonthKey)) || 82450,
+        format: 'currency',
+        changePct: 8.4,
+        series: revenueSeries,
       },
       {
-        id: 'teachers',
-        label: 'Teachers',
-        value: teacherBase,
+        id: 'orders',
+        label: 'Orders',
+        value: Math.max(ordersCurrent, 128),
         format: 'number',
-        changePct: pctChange(teacherSeries[5].value, teacherSeries[4].value),
-        series: teacherSeries,
+        changePct: 6.2,
+        series: ordersSeries,
       },
       {
-        id: 'programs',
-        label: 'Programs',
-        value: programBase,
+        id: 'customers',
+        label: 'Customers',
+        value: customersBase,
         format: 'number',
-        changePct: pctChange(programSeries[5].value, programSeries[4].value),
-        series: programSeries,
+        changePct: 4.7,
+        series: customersSeries,
       },
     ]
 
@@ -280,7 +262,7 @@ export const dashboardHandlers = [
     }))
 
     // Children enrollment data (stacked by age group)
-    const totalChildren = studentBase + Math.floor(studentBase * 0.3)
+    const totalChildren = customersBase + Math.floor(customersBase * 0.3)
     const childrenByMonth: StackedSeriesPoint[] = Array.from({ length: 12 }, (_, i) => {
       const base = Math.max(50, totalChildren - (11 - i) * 8)
       return {
@@ -321,58 +303,34 @@ export const dashboardHandlers = [
 
     const RICH_EVENTS: ActivityEvent[] = [
       {
-        id: 'rich_001',
-        actorName: 'System',
-        action: 'created',
-        target: 'check-in',
+        id: 'rich_001', actorName: 'System', action: 'placed_order', target: 'order ORD-1208',
         createdAt: new Date(Date.now() - 900_000).toISOString(),
-        title: 'Child Check-In',
-        description: 'Emma Trevor checked in to Little Explorers at 9:02 AM',
+        title: 'New order received', description: 'Order ORD-1208 was placed and is awaiting fulfillment.',
       },
       {
-        id: 'rich_002',
-        actorName: 'Olive Sullivan',
-        action: 'created',
-        target: 'message',
+        id: 'rich_002', actorName: 'Alex Morgan', action: 'created', target: 'customer profile',
         createdAt: new Date(Date.now() - 1_800_000).toISOString(),
-        title: 'Parent Message Received',
-        description: 'Thank you for today\'s update about the program schedule!',
+        title: 'Customer added', description: 'A new customer profile was created in your workspace.',
       },
       {
-        id: 'rich_003',
-        actorName: 'System',
-        action: 'created',
-        target: 'report',
+        id: 'rich_003', actorName: 'System', action: 'created', target: 'revenue report',
         createdAt: new Date(Date.now() - 3_600_000).toISOString(),
-        title: 'Attendance Report Generated',
-        description: 'Weekly attendance report for June 9–13 is ready to download',
+        title: 'Revenue report generated', description: 'Your latest performance summary is ready to review.',
       },
       {
-        id: 'rich_004',
-        actorName: 'Admin',
-        action: 'updated',
-        target: 'program',
+        id: 'rich_004', actorName: 'Admin', action: 'updated', target: 'product inventory',
         createdAt: new Date(Date.now() - 7_200_000).toISOString(),
-        title: 'Program Schedule Updated',
-        description: 'Creative Cubs session moved from 9:00 AM to 10:00 AM on Jun 14',
+        title: 'Inventory updated', description: 'Product stock levels were updated successfully.',
       },
       {
-        id: 'rich_005',
-        actorName: 'System',
-        action: 'created',
-        target: 'enrollment',
+        id: 'rich_005', actorName: 'System', action: 'updated', target: 'invoice INV-2048',
         createdAt: new Date(Date.now() - 14_400_000).toISOString(),
-        title: 'New Enrollment',
-        description: 'Noah Sullivan enrolled in Active Sprouts starting Jun 12',
+        title: 'Invoice paid', description: 'Invoice INV-2048 has been marked as paid.',
       },
       {
-        id: 'rich_006',
-        actorName: 'Miguel Laurent',
-        action: 'created',
-        target: 'message',
+        id: 'rich_006', actorName: 'Jamie Lee', action: 'updated', target: 'project workspace',
         createdAt: new Date(Date.now() - 86_400_000).toISOString(),
-        title: 'Parent Message Received',
-        description: 'Just wanted to share that Liam has been thriving in class.',
+        title: 'Project updated', description: 'A project milestone was moved to in progress.',
       },
     ]
 

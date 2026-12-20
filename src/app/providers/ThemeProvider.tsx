@@ -41,10 +41,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const stored = window.localStorage.getItem(STORAGE_KEYS.theme)
     return stored === 'light' || stored === 'dark' || stored === 'system'
       ? stored
-      : 'light'
+      : 'dark'
   })
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
-    preference === 'system' ? 'light' : preference,
+    preference === 'system' ? 'dark' : preference,
   )
 
   useEffect(() => {

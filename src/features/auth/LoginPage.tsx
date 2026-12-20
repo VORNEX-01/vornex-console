@@ -7,7 +7,7 @@ import { useForm, validate } from '@/hooks/use-form'
 import { useAuth } from '@/app/providers/AuthProvider'
 import { getUserMessage } from '@/lib/errors'
 import { Button } from '@/components/ui/Button'
-import { Checkbox, Field, Input } from '@/components/ui/Input'
+import { Field, Input } from '@/components/ui/Input'
 
 interface LoginValues {
   email: string
@@ -18,17 +18,17 @@ const PANEL_POINTS = [
   {
     icon: LayoutDashboard,
     title: 'Working dashboard',
-    body: 'KPIs, charts, and lists run against the bundled mock API.',
+    body: 'Revenue, orders, customers and operational activity in one view.',
   },
   {
     icon: Database,
-    title: 'Swap the backend later',
-    body: 'Every feature talks HTTP only through its service module.',
+    title: 'Django REST API',
+    body: 'Each module uses a clear, typed API contract.',
   },
   {
     icon: ShieldCheck,
-    title: 'Auth you can replace',
-    body: 'This page is the template. Point login at your identity provider.',
+    title: 'Protected by default',
+    body: 'JWT sessions and server-side permissions protect workspace data.',
   },
   {
     icon: BarChart3,
@@ -39,7 +39,7 @@ const PANEL_POINTS = [
 
 /**
  * Public sign-in page. Credentials are validated with the same Zod schema the
- * mock server enforces. Replace `authService.login` to wire real providers.
+ * API validates every session on the server before protected data is returned.
  */
 export function LoginPage() {
   const { login } = useAuth()
@@ -47,8 +47,6 @@ export function LoginPage() {
   const location = useLocation()
   const [formError, setFormError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
-  const [remember, setRemember] = useState(true)
-  const [resetHint, setResetHint] = useState(false)
 
   const form = useForm<LoginValues, { email?: string; password?: string }>({
     email: '',
@@ -96,17 +94,14 @@ export function LoginPage() {
             <span className="login-card__mark" aria-hidden="true">
               V
             </span>
-            <span className="login-card__text-logo" aria-label="Vital Admin">
-              <span className="login-card__text-logo-brand">Vital</span>{' '}
-              <span className="login-card__text-logo-sub">Admin</span>
+            <span className="login-card__text-logo" aria-label="Vornex Console">
+              <span className="login-card__text-logo-brand">Vornex</span>{' '}
+              <span className="login-card__text-logo-sub">Console</span>
             </span>
           </div>
 
           <h1 className="login-card__title">Sign in to your workspace</h1>
-          <p className="login-card__subtitle">
-            Template auth screen — use a demo account, or connect your own
-            provider in <code>auth.service.ts</code>.
-          </p>
+          <p className="login-card__subtitle">Sign in with your workspace credentials to continue.</p>
 
           {formError && (
             <div role="alert" className="alert alert--destructive login-error">
@@ -163,35 +158,14 @@ export function LoginPage() {
               </span>
             </Field>
 
-            <div className="login-form__footer">
-              <Checkbox
-                id="remember"
-                name="remember"
-                label="Remember me"
-                checked={remember}
-                onChange={(event) => setRemember(event.target.checked)}
-              />
-              <button
-                type="button"
-                className="login-forgot"
-                onClick={() => setResetHint(true)}
-              >
-                Forgot password?
-              </button>
-            </div>
-
-            {resetHint && (
-              <p className="login-reset-hint" role="status">
-                Password reset is a stub in this template. Wire it to your identity provider.
-              </p>
-            )}
+            <div className="login-form__footer"><span className="login-secure-label">Protected workspace · JWT authentication</span></div>
 
             <Button type="submit" variant="primary" isLoading={form.submitting}>
               Sign in
             </Button>
           </form>
 
-          {appConfig.enableMockApi && (
+          {appConfig.showDemoLogin && (
             <div className="login-demo">
               <p className="login-demo__title">Try a demo account</p>
               <div className="login-demo__grid">
@@ -212,19 +186,18 @@ export function LoginPage() {
           )}
 
           <p className="login-card__skip">
-            Exploring the template?{' '}
-            <Link to="/dashboard">Continue to dashboard</Link>
+            Access is protected.{' '}
+            Sign in with your workspace credentials.
           </p>
         </div>
       </div>
 
-      <aside className="login-page__right" aria-label="Why Vital Admin">
+      <aside className="login-page__right" aria-label="Why Vornex Console">
         <div className="login-page__panel">
-          <p className="login-page__eyebrow">Open-source admin template</p>
-          <h2 className="login-page__overlay-title">Ship a real dashboard, then swap the API.</h2>
+          <p className="login-page__eyebrow">BUSINESS OPERATIONS WORKSPACE</p>
+          <h2 className="login-page__overlay-title">A clearer view of your business.</h2>
           <p className="login-page__overlay-desc">
-            Sign-in, session restore, and every management screen already talk to a
-            mock backend. Keep the UI. Replace the last hop.
+            A secure workspace for the people, projects and decisions that move your business forward.
           </p>
           <ul className="login-page__features">
             {PANEL_POINTS.map((point) => (

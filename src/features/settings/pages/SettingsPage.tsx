@@ -77,14 +77,12 @@ export function SettingsPage() {
           <CardHeader>
             <div>
               <CardTitle>About</CardTitle>
-              <CardDescription>Template information.</CardDescription>
+              <CardDescription>Workspace information.</CardDescription>
             </div>
           </CardHeader>
           <CardContent style={{ paddingTop: 8 }}>
             <p className="text-sm text-muted">
-              {appConfig.name} v{appConfig.version} — a React admin template with a mock
-              API, theming and role-based access. Swap the mock services for your backend
-              to ship.
+              {appConfig.name} v{appConfig.version} · React workspace powered by Django REST API and PostgreSQL.
             </p>
           </CardContent>
         </Card>

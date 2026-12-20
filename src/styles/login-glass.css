@@ -1,0 +1,41 @@
+/* Login screen glass treatment */
+.login-page__right {
+  color: #eaf0ff;
+  background:
+    radial-gradient(ellipse at 82% 18%, rgb(91 126 237 / 24%), transparent 28rem),
+    radial-gradient(ellipse at 10% 88%, rgb(48 183 166 / 12%), transparent 26rem),
+    linear-gradient(145deg, #1a2a49, #101b30);
+  border-left: 1px solid rgb(180 199 239 / 14%);
+}
+.login-page__eyebrow { color: #9db3ff; }
+.login-page__overlay-title { color: #f3f6ff; }
+.login-page__overlay-desc { color: #b7c4dd; }
+.login-page__feature strong { color: #f1f5ff; }
+.login-page__feature > span:last-child > span { color: #aab9d4; }
+.login-page__feature-icon {
+  color: #a8bbff;
+  background: rgb(255 255 255 / 7%);
+  border: 1px solid rgb(255 255 255 / 10%);
+  backdrop-filter: blur(12px);
+}
+.login-card__text-logo-sub { color: var(--muted-foreground); }
+.login-secure-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted-foreground);
+  font-size: .72rem;
+}
+.login-secure-label::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4bc8b1;
+  box-shadow: 0 0 0 4px rgb(75 200 177 / 12%);
+}
+.route-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+}

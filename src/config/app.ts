@@ -1,38 +1,38 @@
-/**
- * Central runtime configuration. Values come from Vite env variables
- * (see `.env.example`) with sensible defaults so `npm run dev` works
- * out of the box.
- */
+interface DemoAccount {
+  email: string
+  password: string
+  role: string
+}
 
-/** Blank host env vars (common on Vercel) must fall back to the mock prefix. */
+function loadDemoAccounts(): DemoAccount[] {
+  const raw = import.meta.env.VITE_DEMO_ACCOUNTS
+  if (!raw) return []
+  try {
+    const value: unknown = JSON.parse(raw)
+    if (!Array.isArray(value)) return []
+    return value.filter((item): item is DemoAccount => {
+      if (typeof item !== 'object' || item === null) return false
+      const record = item as Record<string, unknown>
+      return typeof record.email === 'string' &&
+        typeof record.password === 'string' &&
+        typeof record.role === 'string'
+    })
+  } catch {
+    return []
+  }
+}
+
 export function resolveApiBaseUrl(value: string | undefined): string {
   return (value ?? '').trim() || '/api'
 }
 
 export const appConfig = {
-  name: 'Vital Admin',
-  version: '1.0.0',
-
-  /**
-   * Base URL every API request is resolved against. Keep `/api` when running
-   * against the mock server; point it at your real backend to go live.
-   */
+  name: 'Vornex Console',
+  version: '2.0.0',
   apiBaseUrl: resolveApiBaseUrl(import.meta.env.VITE_API_URL),
-
-  /**
-   * When true, the MSW browser worker intercepts all requests and serves the
-   * mock database. Set `VITE_ENABLE_MOCK_API=false` to disable.
-   */
-  enableMockApi: import.meta.env.VITE_ENABLE_MOCK_API !== 'false',
-
-  /**
-   * Demo credentials accepted by the mock auth handler, rendered as a hint on
-   * the login screen. Irrelevant once the mock API is disabled.
-   */
-  demoAccounts: [
-    { email: 'admin@vital.dev', password: 'admin123', role: 'Admin' },
-    { email: 'manager@vital.dev', password: 'manager123', role: 'Manager' },
-  ],
+  enableMockApi: import.meta.env.VITE_ENABLE_MOCK_API === 'true',
+  showDemoLogin: import.meta.env.VITE_SHOW_DEMO_LOGIN === 'true',
+  demoAccounts: loadDemoAccounts(),
 } as const
 
 export const STORAGE_KEYS = {

@@ -1,0 +1,59 @@
+/* Final wordmark cleanup and surface consistency */
+.console-landing__mark, .console-landing__visual-mark, .login-card__mark,
+.sidebar__mark { display: none !important; }
+.sidebar--collapsed .sidebar__mark {
+  display: inline-flex !important; align-items: center; justify-content: center;
+  width: 25px; height: 25px; border: 0; border-radius: 0; background: transparent !important;
+  color: var(--primary) !important; font-size: .78rem; font-weight: 800; box-shadow: none !important;
+}
+.console-landing__brand > span:last-child {
+  display: flex; flex-direction: column; gap: 3px; line-height: 1;
+  font-size: .88rem; font-weight: 850; letter-spacing: .14em;
+}
+.console-landing__brand > span:last-child b {
+  color: var(--muted-foreground); font-size: .56rem; font-weight: 650;
+  letter-spacing: .17em; text-transform: uppercase;
+}
+.console-landing__visual-index { margin-right: auto; color: var(--primary); font: 650 .61rem/1 var(--font-sans); letter-spacing: .12em; }
+.console-landing__footer p { font-size: 0 !important; }
+.console-landing__footer p::after {
+  content: "An operational view, without the noise.";
+  color: var(--muted-foreground); font-size: .68rem;
+}
+.app-shell, .main-area, .page, .login-page, .login-page__left {
+  background: var(--background) !important;
+}
+.topbar__context-icon { background: var(--muted) !important; }
+.console-landing__swatch:nth-child(1) .console-landing__swatch-color { background: #111411 !important; }
+.console-landing__swatch:nth-child(2) .console-landing__swatch-color { background: #b7c58c !important; }
+.console-landing__swatch:nth-child(3) .console-landing__swatch-color { background: #879d91 !important; }
+.console-landing__swatch:nth-child(4) .console-landing__swatch-color { background: #c59c78 !important; }
+.console-landing__swatch:nth-child(5) .console-landing__swatch-color { background: #e7e9e2 !important; }
+.console-landing__eyebrow { color: var(--primary) !important; }
+.console-landing__swatch div strong,
+.console-landing__swatch div small { display: none; }
+.console-landing__swatch div::before {
+  display: block; color: var(--foreground); font-size: .76rem; font-weight: 650;
+}
+.console-landing__swatch div::after {
+  display: block; color: var(--muted-foreground); font: .61rem/1.5 var(--font-sans); letter-spacing: .08em;
+}
+.console-landing__swatch:nth-child(1) div::before { content: "Graphite"; }
+.console-landing__swatch:nth-child(2) div::before { content: "Sage"; }
+.console-landing__swatch:nth-child(3) div::before { content: "Eucalyptus"; }
+.console-landing__swatch:nth-child(4) div::before { content: "Brass"; }
+.console-landing__swatch:nth-child(5) div::before { content: "Chalk"; }
+.console-landing__swatch:nth-child(1) div::after { content: "#111411"; }
+.console-landing__swatch:nth-child(2) div::after { content: "#B7C58C"; }
+.console-landing__swatch:nth-child(3) div::after { content: "#879D91"; }
+.console-landing__swatch:nth-child(4) div::after { content: "#C59C78"; }
+.console-landing__swatch:nth-child(5) div::after { content: "#E7E9E2"; }
+.console-landing__palette-copy>p:last-child { font-size: 0 !important; }
+.console-landing__palette-copy>p:last-child::after {
+  content: "Graphite keeps the interface grounded. Sage marks key actions, eucalyptus supports secondary signals, and brass adds a restrained note of warmth.";
+  display: block; max-width: 480px; color: var(--muted-foreground); font-size: .84rem; line-height: 1.8;
+}
+.page > * { animation: rise-in 520ms cubic-bezier(.2,.7,.2,1) both; }
+.page > *:nth-child(2) { animation-delay: 70ms; }
+.page > *:nth-child(3) { animation-delay: 140ms; }
+.page > *:nth-child(4) { animation-delay: 210ms; }

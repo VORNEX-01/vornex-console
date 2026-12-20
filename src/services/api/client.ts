@@ -35,7 +35,7 @@ type MockDispatcher = (request: Request) => Promise<Response | undefined>
 let mockDispatchPromise: Promise<MockDispatcher> | null = null
 
 function loadMockDispatcher(): Promise<MockDispatcher> | null {
-  if (!appConfig.enableMockApi) return null
+  if (!import.meta.env.DEV || !appConfig.enableMockApi) return null
   mockDispatchPromise ??= import('@/data/mock-server/dispatch').then(
     (module) => module.dispatchMockRequest,
   )
@@ -108,7 +108,7 @@ class HttpClient {
     const init: RequestInit = {
       method,
       headers,
-      credentials: 'include',
+      credentials: 'omit',
       signal: options.signal,
     }
     if (options.body !== undefined) {

@@ -1,9 +1,11 @@
-import { Outlet } from 'react-router-dom'
+import { Navigate, Outlet } from 'react-router-dom'
+import { useAuth } from '@/app/providers/AuthProvider'
+import { Spinner } from '@/components/ui/Spinner'
 
-/**
- * Public auth screens (sign-in). The template keeps these reachable so
- * consumers can copy the page; the dashboard stays open without a gate.
- */
 export function PublicRoutes() {
-  return <Outlet />
+  const { status, isAuthenticated } = useAuth()
+  if (status === 'loading') {
+    return <div className="route-loading"><Spinner size={28} label="Restoring your session" /></div>
+  }
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <Outlet />
 }

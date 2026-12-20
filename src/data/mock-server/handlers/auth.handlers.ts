@@ -4,16 +4,6 @@ import type { AuthUser } from '@/models/User'
 import { db, tokenStore } from '../db'
 import { getAuthUserId, jsonError, latency, unauthorized } from '../utils'
 
-/**
- * Demo credentials. The two pinned accounts require their exact passwords;
- * any other seeded user accepts any password of 8+ characters so reviewers
- * can sign in as different roles.
- */
-const DEMO_ACCOUNTS = [
-  { email: 'admin@vital.dev', password: 'admin123' },
-  { email: 'manager@vital.dev', password: 'manager123' },
-]
-
 const INVALID_CREDENTIALS = () =>
   jsonError(401, 'unauthorized', 'Incorrect email or password.')
 
@@ -36,8 +26,7 @@ export const authHandlers = [
     const user = db.users.find((u) => u.email.toLowerCase() === email)
     if (!user) return INVALID_CREDENTIALS()
 
-    const demo = DEMO_ACCOUNTS.find((a) => a.email === user.email)
-    const passwordOk = demo ? parsed.data.password === demo.password : true
+    const passwordOk = parsed.data.password.length >= 8
     if (!passwordOk) return INVALID_CREDENTIALS()
 
     if (user.status === 'suspended') {

@@ -35,9 +35,9 @@ export function Sidebar({
             V
           </span>
           {!collapsed && (
-            <span className="sidebar__text-logo" aria-label="Vital Admin">
-              <span className="sidebar__text-logo-brand">Vital</span>{' '}
-              <span className="sidebar__text-logo-sub">Admin</span>
+            <span className="sidebar__text-logo" aria-label="Vornex Console">
+              <span className="sidebar__text-logo-brand">Vornex</span>{' '}
+              <span className="sidebar__text-logo-sub">Console</span>
             </span>
           )}
         </div>

@@ -1,174 +1,160 @@
-# Vital Admin Template
+# Vornex Console
 
-Vital Admin is a **free, open-source React admin template** built with **TypeScript** and **Vite**. It provides a production-oriented foundation for **responsive admin dashboards**, SaaS applications, CRM systems, analytics platforms, ecommerce dashboards, and internal tools.
+A full-stack business operations workspace with a React frontend and a Django REST API.
 
-Unlike templates that hard-wire their UI to fake data, Vital Admin follows a backend-oriented architecture: every feature talks to the API through its own service module, so you can replace the bundled mock API with your real backend **without rewriting the UI**.
+## Product modules
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-8-a855f7.svg)](https://vite.dev/)
+- Business overview with revenue trends and recent activity
+- Customer and team directory with role and account status
+- Product catalog, inventory and product detail
+- Order management, fulfillment and payment status
+- Project tracking and delivery progress
+- Invoice status management
+- Notifications and account preferences
+- Responsive navigation, accessible forms and light/dark themes
 
-**[Try the live demo](https://vital-admin-template.vercel.app/)**
+## Visual system
 
-## Screenshots
-
-![Vital Admin responsive React admin dashboard](./preview.png)
-
-The screenshot above shows the dashboard home: KPI cards with sparklines, charts, a program overview, and the collapsible sidebar navigation — all theme-aware and responsive from desktop down to mobile.
-
-## Live Demo
-
-A fully working deployment runs at **https://vital-admin-template.vercel.app/** using the built-in mock API.
-
-Sign in with the seeded demo account shown on the login screen (`admin@vital.dev` / `admin123`). No environment variables or backend required.
-
-## Features
-
-- **Dashboard** — KPI cards with sparklines, revenue charts, activity feed, quick actions, calendar widget
-- **Users** — searchable/sortable/paginated list, create & edit dialog, delete confirmation, detail page
-- **Products** — catalog CRUD with categories, inventory badges, price formatting
-- **Orders** — fulfillment + payment status management on a detail page with line items and totals
-- **Projects & invoices** — progress tracking plus invoice status transitions
-- **Analytics** — URL-synced date ranges, per-metric deltas, area/bar/donut charts
-- **Notifications** — dropdown panel with unread state and mark-as-read
-- **Auth scaffolding** — session provider, protected routes, global 401 handling, role-aware UI
-- **Settings** — profile form with server-side field errors, light/dark/system theme picker
-- **Mock API** — MSW-powered server with seeded data, shared Zod contracts, realistic error envelopes
-
-## Tech Stack
-
-| Concern      | Choice                                       |
-| ------------ | -------------------------------------------- |
-| Build        | Vite                                         |
-| UI           | React 19, plain CSS with design tokens       |
-| Routing      | react-router v7 (lazy routes, breadcrumbs)   |
-| Server state | TanStack Query v5                            |
-| Forms        | Custom `useForm` hook + Zod schemas          |
-| Charts       | Hand-rolled SVG (zero chart dependencies)    |
-| Mock API     | MSW v2 with a seeded JSON database           |
-| Validation   | Zod v4 (shared by forms **and** mock server) |
-| Testing      | Vitest + Testing Library + msw/node          |
-
-No UI framework, no CSS framework, no form library, no chart library — every layer is small enough to read and own.
+The interface uses a deep ink foundation with signal coral as the primary action color. Mineral green, glacier blue and saffron provide restrained status and data accents. The landing hero is viewport-first on desktop, with responsive layouts for smaller screens.
 
 ## Architecture
 
-The differentiator of this React admin panel starter is its strict, one-directional layering:
-
-```
-Component → Hook → Service → API Client → Mock API (or your real backend)
-```
-
-- **Components** never import mock data or call HTTP directly.
-- **Hooks** wrap TanStack Query for caching, invalidation, and optimistic updates.
-- **Services** are the only place a feature touches HTTP.
-- **Zod schemas** validate request payloads on both the form and the (mock) server, so client and backend share one contract.
-
-Because the last hop behind the API client is disposable, connecting your production API is a configuration change, not a rewrite.
-
-## Mock API
-
-The bundled mock server (MSW v2 handlers) seeds users, products, orders, projects, invoices, notifications, and analytics so every page works out of the box — locally (`npm run dev`), in `npm run preview`, and on the [hosted demo](https://vital-admin-template.vercel.app/dashboard). Requests are resolved **in-process** (no Service Worker), so static hosts like Vercel never need a real backend. It supports filtering, sorting, pagination, search, auth tokens, latency simulation, and consistent error responses:
-
-```jsonc
-{
-  "error": {
-    "code": "validation_error",
-    "message": "Please fix the highlighted fields.",
-    "fields": { "email": "A user with this email already exists." },
-  },
-}
+```text
+vornex-console/
+├── src/                 React + TypeScript frontend
+├── public/              Static assets and Pages SPA fallback
+└── backend/              Django REST Framework API
+    ├── config/           Settings, URLs and WSGI
+    └── core/              Models, serializers, views and tests
 ```
 
-## Backend Integration
+Frontend requests pass through feature services and a shared API client. The backend owns authentication, authorization, validation, pagination and persistence.
 
-Replacing the mock API takes three steps:
+## Stack
 
-1. **Point the client at your backend** — set `VITE_API_URL=https://your-api.com` and `VITE_ENABLE_MOCK_API=false`.
-2. **Match the response contract** (or adapt the services):
-   - Lists: `{ "data": [...], "meta": { "page", "pageSize", "total", "totalPages" } }`
-   - Single resources: `{ "data": { ... } }`
-   - Errors: `{ "code", "message", "fields"? }`
-   - Auth: `POST /auth/login` → `{ user, token }`, then `Authorization: Bearer <token>`
-3. **Delete the mock layer when confident** — remove `src/data/mock-server/`, `src/data/db/`, `public/mockServiceWorker.js`, and the `enableMocking()` block in `src/main.tsx`.
+**Frontend**
+- React 19, TypeScript, Vite
+- React Router, TanStack Query
+- Zod validation, Lucide icons
+- Vitest and Testing Library
 
-Request validation lives in `src/models/schemas.ts`; a real backend should enforce the same constraints. For authentication, swap the four calls in `src/services/auth/auth.service.ts` for your identity provider — the session provider, route guards, and 401 handling stay untouched.
+**Backend**
+- Python 3.12, Django 5.2
+- Django REST Framework
+- JWT authentication
+- PostgreSQL through psycopg
+- WhiteNoise static asset handling
 
-## Project Structure
+## Local development
 
-```
-src/
-├── app/                  # Providers, router, guards
-├── components/
-│   ├── ui/               # Design-system primitives (Button, Dialog, Table…)
-│   ├── layout/           # AdminLayout, Sidebar, menus, PageHeader
-│   ├── charts/           # Dependency-free SVG charts
-│   └── …                 # Toasts, badges, form helpers
-├── config/               # Runtime config, navigation registry
-├── data/
-│   ├── db/               # Seeded JSON records (generated — do not hand-edit)
-│   └── mock-server/      # MSW handlers + in-memory database
-├── features/             # One folder per domain, e.g.:
-│   └── users/
-│       ├── users.service.ts    # The ONLY file that talks HTTP
-│       ├── hooks/use-users.ts  # TanStack Query hooks
-│       ├── components/         # Feature-specific components
-│       └── pages/              # Route-level pages
-├── hooks/                # Cross-feature hooks (useForm, debounce…)
-├── lib/                  # Pure helpers (format, errors, query keys)
-├── models/               # Types + Zod request schemas (shared contracts)
-├── services/             # API client, auth service, storage
-├── styles/               # Design tokens + global CSS
-└── types/                # Generic API types (Paginated, ListQuery…)
+### 1. Start the API
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python manage.py migrate
+$env:DEMO_ADMIN_PASSWORD = 'choose-a-local-password'
+python manage.py seed_demo
+python manage.py runserver 127.0.0.1:8000
 ```
 
-## Installation
+The local demo administrator is `admin@vornex.dev`. Set the same local-only password in the ignored frontend `.env.development.local` file under `VITE_DEMO_ACCOUNTS`. No demo password is committed to source.
+
+The seed command imports sample records and resets the local demo administrator password. Never run the demo seeder against a production database.
+
+### 2. Start the frontend
+
+In a second terminal:
+
+```powershell
+npm ci
+npm run dev
+```
+
+The ignored local `.env.development.local` points the frontend to `/api`; Vite proxies those requests to the local Django server. Demo login controls are enabled only in that local file.
+
+### 3. Quality checks
+
+Frontend:
 
 ```bash
-git clone https://github.com/Miftah-Fentaw/React-admin-template.git
-cd React-admin-template
-npm install
+npm run typecheck
+npm run lint
+npm run test:run
+npm run build
 ```
 
-Then start the dev server:
+Backend:
 
 ```bash
-npm run dev      # http://localhost:5173
+cd backend
+python manage.py check
+python manage.py test
 ```
 
-## Development
+## API overview
 
-| Script              | What it does                                 |
-| ------------------- | -------------------------------------------- |
-| `npm run dev`       | Start the dev server                         |
-| `npm run build`     | Type-check then production build             |
-| `npm run preview`   | Preview the production build                 |
-| `npm run lint`      | ESLint                                       |
-| `npm run typecheck` | `tsc -b`                                     |
-| `npm run format`    | Prettier write                               |
-| `npm run test`      | Vitest in watch mode                         |
-| `npm run test:run`  | Vitest once (CI)                             |
-| `npm run seed`      | Regenerate the mock database (`src/data/db`) |
+- `POST /api/auth/login`
+- `GET/PATCH /api/auth/me`
+- `GET /api/dashboard/overview`
+- `GET /api/dashboard/activity`
+- `GET /api/analytics/overview?range=7d|30d|90d`
+- `GET/POST/PATCH/DELETE /api/products`
+- `GET/POST/PATCH/DELETE /api/projects`
+- `GET/PATCH /api/orders`
+- `GET/PATCH /api/invoices`
+- `GET/POST/PATCH/DELETE /api/users` (mutations restricted to administrators)
+- `GET /api/notifications`
+- `POST /api/notifications/read-all`
+- `GET /api/health`
 
-See `.env.example` for runtime configuration (`VITE_API_URL`, `VITE_ENABLE_MOCK_API`).
+Paginated resources return `data` plus `meta.page`, `meta.pageSize`, `meta.total` and `meta.totalPages`.
 
-## Testing
+Traffic attribution is intentionally empty until a real analytics source is connected; the API does not fabricate visitor or referral figures.
 
-- **Unit** — pure helpers and schemas (`tests/*.test.ts`)
-- **Components** — Testing Library (`tests/Button.test.tsx`)
-- **Services** — real MSW handlers under `msw/node`, pinning the API contract (`tests/users.service.test.ts`)
+## Deployment architecture
 
-Run everything with `npm run test:run`.
+### Frontend — Cloudflare Pages
 
-## Deployment
+- Root directory: repository root
+- Framework preset: Vite
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Node version: `22.22.2`
+- Environment variables:
+  - `VITE_API_URL=https://YOUR-ETHIODEPLOY-HOST/api`
+  - `VITE_ENABLE_MOCK_API=false`
+  - `VITE_SHOW_DEMO_LOGIN=false`
+  - Do not set `VITE_DEMO_ACCOUNTS` in production.
 
-The template deploys anywhere that serves static assets with SPA fallback routing. A `vercel.json` with the required rewrites is included, so `vercel deploy` works out of the box. Set your real API URL via `VITE_API_URL` at build time once you move past the mock API.
+The `public/_redirects` file provides the SPA fallback for client-side routes.
 
-## Contributing
+### Backend — EthioDeploy
 
-Contributions are welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md) for local setup, verification gates, and pull-request conventions.
+- Root directory: `backend`
+- Builder: Nixpacks
+- Python: 3.12.10
+- Start command is defined in `backend/nixpacks.toml` and `backend/Procfile`.
+- Health check: `/api/health`
 
-## License
+Required environment variables:
+- `DJANGO_SECRET_KEY` — long, random secret
+- `DJANGO_DEBUG=false`
+- `DJANGO_ALLOWED_HOSTS` — the backend hostname, without scheme
+- `CORS_ALLOWED_ORIGINS` — the Cloudflare Pages origin
+- `CSRF_TRUSTED_ORIGINS` — the HTTPS backend origin
+- `DATABASE_URL` — Neon PostgreSQL connection string
 
-[MIT](./LICENSE) — free for personal and commercial use.
+Create the first production administrator through Django's `createsuperuser` command after the service is connected to Neon. Never run the local demo seeder against a production database.
+
+### Database — Neon
+
+Use the PostgreSQL connection string with SSL enabled. Keep the connection string only in EthioDeploy environment settings; never commit it. For higher concurrency, use Neon's pooled endpoint for the web process and the direct endpoint for one-off migration or maintenance tasks when the deployment platform supports a separate release command.
+
+## Source and license
+
+This project builds on [Vital Admin by Miftah-Fentaw](https://github.com/Miftah-Fentaw/React-admin-template), used under its MIT license. The original `LICENSE` notice is retained.
+
+The Vornex Console redesign, Django backend integration and application-specific implementation are maintained by Vornex.
