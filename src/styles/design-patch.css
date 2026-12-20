@@ -15,11 +15,6 @@
   letter-spacing: .17em; text-transform: uppercase;
 }
 .console-landing__visual-index { margin-right: auto; color: var(--primary); font: 650 .61rem/1 var(--font-sans); letter-spacing: .12em; }
-.console-landing__footer p { font-size: 0 !important; }
-.console-landing__footer p::after {
-  content: "An operational view, without the noise.";
-  color: var(--muted-foreground); font-size: .68rem;
-}
 .app-shell, .main-area, .page, .login-page, .login-page__left {
   background: var(--background) !important;
 }

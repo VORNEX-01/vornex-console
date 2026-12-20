@@ -4,9 +4,9 @@ from datetime import timedelta
 import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DEBUG = os.getenv("DJANGO_DEBUG", "true").lower() == "true"
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "local-only-vornex-console-change-before-deploy")
-if not DEBUG and not os.getenv("DJANGO_SECRET_KEY"):
+DEBUG = os.getenv("DEBUG", os.getenv("DJANGO_DEBUG", "false")).lower() == "true"
+SECRET_KEY = os.getenv("SECRET_KEY", os.getenv("DJANGO_SECRET_KEY", "local-only-vornex-console-change-before-deploy"))
+if not DEBUG and not (os.getenv("SECRET_KEY") or os.getenv("DJANGO_SECRET_KEY")):
     raise RuntimeError("DJANGO_SECRET_KEY must be configured when DEBUG is false")
 
 INSTALLED_APPS = [
@@ -78,7 +78,7 @@ SIMPLE_JWT = {
     "UPDATE_LAST_LOGIN": True,
 }
 ALLOWED_HOSTS = [
-    host.strip() for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,0.0.0.0").split(",")
+    host.strip() for host in os.getenv("ALLOWED_HOSTS", os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,0.0.0.0")).split(",")
     if host.strip()
 ]
 CORS_ALLOWED_ORIGINS = [

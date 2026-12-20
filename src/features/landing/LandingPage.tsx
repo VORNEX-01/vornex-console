@@ -4,7 +4,7 @@ import {
   Package, ShieldCheck, Users, Workflow,
 } from 'lucide-react'
 
-const SOURCE_URL = 'https://github.com/Miftah-Fentaw/React-admin-template'
+
 
 const MODULES = [
   { icon: Users, title: 'Customers & team', description: 'Organize users, roles, profiles and account activity.' },
@@ -74,9 +74,9 @@ export function LandingPage() {
               <span className="console-landing__visual-live"><i /> PREVIEW</span>
             </div>
             <div className="console-landing__visual-metrics">
-              <div><small>REVENUE Â· SAMPLE</small><strong>$82,450</strong><span>+8.4%</span></div>
-              <div><small>ORDERS Â· SAMPLE</small><strong>128</strong><span>+6.2%</span></div>
-              <div><small>CUSTOMERS Â· SAMPLE</small><strong>44</strong><span>+4.7%</span></div>
+              <div><small>REVENUE Ã‚Â· SAMPLE</small><strong>$82,450</strong><span>+8.4%</span></div>
+              <div><small>ORDERS Ã‚Â· SAMPLE</small><strong>128</strong><span>+6.2%</span></div>
+              <div><small>CUSTOMERS Ã‚Â· SAMPLE</small><strong>44</strong><span>+4.7%</span></div>
             </div>
             <div className="console-landing__visual-chart">
               <div className="console-landing__chart-head"><b>Revenue overview</b><small>ILLUSTRATIVE DATA</small></div>
@@ -160,10 +160,9 @@ export function LandingPage() {
 
       <footer className="console-landing__footer">
         <Link to="/" className="console-landing__brand"><span className="console-landing__mark">V</span><span>Vornex <b>Console</b></span></Link>
-        <p>Business operations, brought into focus. Â· Made by Vornex</p>
-        <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">Original project & license <ArrowRight size={13} /></a>
+        <p>Made by Vornex</p>
+
       </footer>
     </div>
   )
 }
-
