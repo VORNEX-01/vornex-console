@@ -4,7 +4,7 @@ from django.contrib.auth import authenticate
 from django.db.models import Sum, Count
 from django.utils import timezone
 from rest_framework import status, viewsets, filters
-from rest_framework.permissions import IsAuthenticated, IsAdminUser
+from rest_framework.permissions import IsAuthenticated, IsAdminUser, BasePermission
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -17,6 +17,10 @@ def percent_change(current, previous):
 
 def record_activity(actor, action, target, title="", description=""):
     ActivityEvent.objects.create(actor_name=actor.name, action=action, target=target, title=title, description=description)
+
+class DemoReadOnlyPermission(BasePermission):
+    def has_permission(self, request, view):
+        return not (request.user.is_authenticated and (request.user.email.lower().startswith("demo-") or request.user.role == "viewer") and request.method not in ("GET", "HEAD", "OPTIONS"))
 
 class HealthView(APIView):
     permission_classes = []
@@ -37,8 +41,21 @@ class AuthLoginView(APIView):
         record_activity(user, "signed_in", "workspace", "Signed in", f"{user.name} signed in to the workspace.")
         return Response({"token":str(refresh.access_token),"user":UserSerializer(user).data})
 
+class AuthSignupView(APIView):
+    permission_classes = []
+    authentication_classes = []
+    def post(self, request):
+        name = str(request.data.get("name", "")).strip()
+        email = str(request.data.get("email", "")).strip().lower()
+        password = str(request.data.get("password", ""))
+        if len(name) < 2 or len(name) > 80 or len(password) < 10 or email.count("@") != 1 or "." not in email.split("@")[-1] or User.objects.filter(email=email).exists():
+            return Response({"message":"Please enter a valid name and email, use a password with at least 10 characters, and choose an unused email."}, status=status.HTTP_400_BAD_REQUEST)
+        user = User.objects.create_user(email=email, password=password, name=name, role="viewer", status="active")
+        refresh = RefreshToken.for_user(user)
+        return Response({"token":str(refresh.access_token),"user":UserSerializer(user).data}, status=status.HTTP_201_CREATED)
+
 class AuthMeView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DemoReadOnlyPermission]
     def get(self, request):
         return Response({"user":UserSerializer(request.user).data})
     def patch(self, request):
@@ -48,7 +65,7 @@ class AuthMeView(APIView):
         return Response({"user":serializer.data})
 
 class BaseConsoleViewSet(viewsets.ModelViewSet):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DemoReadOnlyPermission]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = []
     ordering_fields = "__all__"
@@ -174,7 +191,7 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
         return super().retrieve(request,*args,**kwargs)
 
 class NotificationActionsView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DemoReadOnlyPermission]
     def post(self, request, notification_id=None, action=None):
         qs = Notification.objects.all()
         if action == "read-all":

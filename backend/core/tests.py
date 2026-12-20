@@ -96,6 +96,24 @@ class ConsoleApiTests(TestCase):
         response = client.post("/api/users", {"name":"New Member","email":"new@test.local","role":"member"}, format="json")
         self.assertEqual(response.status_code, 403)
 
+    def test_signup_creates_read_only_viewer_and_jwt(self):
+        self.client.force_authenticate(user=None)
+        response = self.client.post("/api/auth/signup", {
+            "name": "Demo Visitor", "email": "visitor@test.local", "password": "ViewerPass!2026"
+        }, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["user"]["role"], "viewer")
+        self.assertTrue(response.data["token"])
+
+    def test_demo_accounts_cannot_mutate_records(self):
+        demo = User.objects.create_user(email="demo-manager@test.local", password="StrongPass!2026", name="Demo Manager", role="manager")
+        client = APIClient()
+        client.force_authenticate(demo)
+        response = client.patch(f"/api/orders/{self.order.id}", {"status": "shipped"}, format="json")
+        self.assertEqual(response.status_code, 403)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, "pending")
+
     def test_dashboard_and_analytics_shapes(self):
         dashboard = self.client.get("/api/dashboard/overview")
         analytics = self.client.get("/api/analytics/overview?range=7d")

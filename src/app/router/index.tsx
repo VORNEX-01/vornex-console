@@ -6,6 +6,7 @@ import { Spinner } from '@/components/ui/Spinner'
 import { ProtectedRoutes } from './protected-routes'
 import { PublicRoutes } from './public-routes'
 import { LoginPage } from '@/features/auth/LoginPage'
+import { SignupPage } from '@/features/auth/SignupPage'
 import { RouteErrorBoundary } from './RouteErrorBoundary'
 
 // Feature pages are code-split so the initial bundle stays lean.
@@ -98,9 +99,13 @@ export const router = createBrowserRouter([
     children: [
       {
         path: '/login',
-        // Login is small — bundled eagerly for instant first paint.
         element: <LoginPage />,
         handle: { crumb: 'Sign in' },
+      },
+      {
+        path: '/signup',
+        element: <SignupPage />,
+        handle: { crumb: 'Sign up' },
       },
     ],
   },

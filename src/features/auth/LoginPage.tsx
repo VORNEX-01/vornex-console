@@ -185,10 +185,7 @@ export function LoginPage() {
             </div>
           )}
 
-          <p className="login-card__skip">
-            Access is protected.{' '}
-            Sign in with your workspace credentials.
-          </p>
+          <p className="login-card__skip">New here? <Link to="/signup">Create a demo account</Link></p>
         </div>
       </div>
 

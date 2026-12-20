@@ -75,7 +75,7 @@ class Command(BaseCommand):
                 "created_at":dt(row.get("createdAt"))
             })
 
-        email = os.getenv("DEMO_ADMIN_EMAIL","admin@vornex.dev")
+        email = os.getenv("DEMO_ADMIN_EMAIL","demo-admin@vornex.dev")
         password = os.getenv("DEMO_ADMIN_PASSWORD")
         if not password:
             from django.core.management.base import CommandError
@@ -91,4 +91,19 @@ class Command(BaseCommand):
         admin.is_superuser = True
         admin.set_password(password)
         admin.save()
-        self.stdout.write(self.style.SUCCESS(f"Demo data ready. Admin: {email}"))
+        manager_email = os.getenv("DEMO_MANAGER_EMAIL", "demo-manager@vornex.dev")
+        manager_password = os.getenv("DEMO_MANAGER_PASSWORD")
+        if not manager_password:
+            raise CommandError("Set DEMO_MANAGER_PASSWORD before seeding the demo manager.")
+        manager, _ = User.objects.get_or_create(email=manager_email, defaults={
+            "name": "Morgan Lee", "role": "manager", "status": "active",
+        })
+        manager.name = "Morgan Lee"
+        manager.role = "manager"
+        manager.status = "active"
+        manager.is_active = True
+        manager.is_staff = False
+        manager.is_superuser = False
+        manager.set_password(manager_password)
+        manager.save()
+        self.stdout.write(self.style.SUCCESS(f"Demo data ready. Admin: {email}; Manager: {manager_email}"))

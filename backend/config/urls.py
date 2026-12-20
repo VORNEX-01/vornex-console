@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from core.views import (
-    AuthLoginView, AuthMeView, ProductViewSet, ProjectViewSet, OrderViewSet,
+    AuthLoginView, AuthSignupView, AuthMeView, ProductViewSet, ProjectViewSet, OrderViewSet,
     InvoiceViewSet, UserViewSet, NotificationViewSet, NotificationActionsView,
     DashboardOverviewView, DashboardActivityView, AnalyticsOverviewView, HealthView,
 )
@@ -19,6 +19,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health", HealthView.as_view()),
     path("api/auth/login", AuthLoginView.as_view()),
+    path("api/auth/signup", AuthSignupView.as_view()),
     path("api/auth/me", AuthMeView.as_view()),
     path("api/dashboard/overview", DashboardOverviewView.as_view()),
     path("api/dashboard/activity", DashboardActivityView.as_view()),

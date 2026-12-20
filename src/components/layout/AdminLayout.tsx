@@ -5,12 +5,15 @@ import { STORAGE_KEYS } from '@/config/app'
 import { Sidebar } from './Sidebar'
 import { ThemeMenu, UserMenu } from './UserMenu'
 import { NotificationsMenu } from './NotificationsMenu'
+import { useAuth } from '@/app/providers/AuthProvider'
 
 export function AdminLayout() {
   const [collapsed, setCollapsed] = useState<boolean>(
     () => window.localStorage.getItem(STORAGE_KEYS.sidebarCollapsed) === 'true',
   )
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { user } = useAuth()
+  const isDemo = Boolean(user?.email.toLowerCase().startsWith('demo-') || user?.role === 'viewer')
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -74,6 +77,7 @@ export function AdminLayout() {
           </div>
         </header>
 
+        {isDemo && <div role="status" style={{ padding: '10px 20px', background: '#fff3cd', color: '#6b4d00', borderBottom: '1px solid #f0d98c', fontSize: '0.82rem', fontWeight: 600 }}>DEMO PREVIEW — Sample data only. Editing, deleting and other changes are disabled.</div>}
         <main id="main-content" className="page" tabIndex={-1}>
           <Outlet />
         </main>
